@@ -1,0 +1,19 @@
+# Dataset: download from Zenodo, never commit (data/ keeps only its README)
+*_participant_key*
+measurements/
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Editors, OS and sync tools
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+*.sync-conflict-*

@@ -1,0 +1,38 @@
+{
+  "title": "Center-of-Pressure guided finger-press sensor: dataset filtering and blood-pressure analysis pipeline",
+  "upload_type": "software",
+  "description": "Dataset signal-quality filter, personalised blood-pressure models (1D-CNN and baselines), participant-level cross-validation, split manifest, calibration-only baseline, participant-level statistics, acquisition-timing and zero-load drift analyses, with result tables and figures, for a finger-press oscillometry research prototype. Code: MIT; results and figures: CC-BY-4.0. The dataset is published separately (https://doi.org/10.5281/zenodo.21490890); the instrument is at https://github.com/FarhadGUL06/bp_monitor_device.",
+  "creators": [
+    {
+      "name": "Gul, Farhad Ali Irinel",
+      "affiliation": "National University of Science and Technology POLITEHNICA Bucharest"
+    },
+    {
+      "name": "Tudose, Dan",
+      "affiliation": "National University of Science and Technology POLITEHNICA Bucharest"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "open hardware",
+    "cuffless blood pressure",
+    "finger-press oscillometry",
+    "photoplethysmography",
+    "center of pressure"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.3390/s26175563",
+      "relation": "isSupplementTo",
+      "scheme": "doi",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.5281/zenodo.21490890",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    }
+  ],
+  "version": "1.0.0"
+}
