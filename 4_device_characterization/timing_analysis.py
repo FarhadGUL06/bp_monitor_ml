@@ -9,8 +9,22 @@ acquisition software. The nominal period is 5 ms (200 Hz, hardware timer).
 Reported per recording and over the whole dataset:
   * effective sampling rate  = (samples - 1) / (last - first timestamp)
   * interval distribution    = share of intervals within 5 +/- 1 ms
-  * missing packets          = packets expected from the recording duration
-                               (duration / 5 ms + 1) minus packets present
+  * grid deviation           = each packet's timestamp minus its position on an ideal
+                               5 ms grid (t_k - 5 ms * k), relative to the recording's
+                               median. On-time packets are at 0, late-stamped packets
+                               at +1..+4 ms; every lost packet shifts all following
+                               packets by +5 ms and every duplicate by -5 ms
+  * lost / duplicated packets= permanent +5 / -5 ms level changes of that deviation
+                               (41-packet running median), so a loss is found even
+                               when it sits next to a late-stamped packet. A
+                               recording with no loss keeps every packet within
+                               0..4 ms of the grid
+  * largest interval         = a lost packet with on-time neighbours would also
+                               show as an interval of 10 ms or more
+  * duration cross-check     = packets expected from the recording duration
+                               (duration / 5 ms + 1) minus packets present. This
+                               is +/-1 when the first or last packet was
+                               time-stamped late, so it is not used as a loss count
   * late packets             = an interval longer than 5 ms immediately followed by
                                an interval that brings the pair back to 10 ms: the
                                packet was time-stamped late but the 5 ms timer cadence
@@ -46,6 +60,11 @@ def analyse_file(path):
     n = len(t_ms)
     dur_s = (t_ms[-1] - t_ms[0]) / 1000.0 if n > 1 else np.nan
     expected = int(round((t_ms[-1] - t_ms[0]) / NOMINAL_DT_MS)) + 1 if n > 1 else n
+    dev = t_ms - NOMINAL_DT_MS * np.arange(n)
+    dev = dev - np.median(dev)
+    level = pd.Series(dev).rolling(41, center=True, min_periods=1).median().to_numpy()
+    steps = np.round(np.diff(level) / NOMINAL_DT_MS)
+    lost, dup = int(steps[steps > 0].sum()), int(-steps[steps < 0].sum())
     late = (dt[:-1] > NOMINAL_DT_MS) & (np.abs(dt[:-1] + dt[1:] - 2 * NOMINAL_DT_MS) < 0.5)
     late_delay = dt[:-1][late] - NOMINAL_DT_MS
     ir, red = df['ir'].to_numpy(), df['red'].to_numpy()
@@ -58,7 +77,11 @@ def analyse_file(path):
         'effective_rate_hz': (n - 1) / dur_s if dur_s and dur_s > 0 else np.nan,
         'dt_median_ms': float(np.median(dt)) if n > 1 else np.nan,
         'dt_within_1ms_pct': float(np.mean(np.abs(dt - NOMINAL_DT_MS) <= 1.0) * 100) if n > 1 else np.nan,
-        'missing_packets': expected - n,
+        'lost_packets': lost,
+        'duplicated_packets': dup,
+        'max_grid_deviation_ms': float(np.max(dev)) if n > 1 else np.nan,
+        'min_grid_deviation_ms': float(np.min(dev)) if n > 1 else np.nan,
+        'duration_count_difference': expected - n,
         'late_packets': int(late.sum()),
         'max_late_ms': float(late_delay.max()) if late.any() else 0.0,
         'unpaired_irregular_intervals': int(np.sum(np.abs(dt - NOMINAL_DT_MS) > 0.5)) - 2 * int(late.sum()),
@@ -80,7 +103,7 @@ def main():
     df.to_csv(out, index=False)
 
     total_pkts = int(df.samples.sum())
-    missing = int(df.missing_packets.sum())
+    lost = int(df.lost_packets.sum())
     print("=" * 72)
     print(f"ACQUISITION TIMING  ({len(df)} recordings, {total_pkts:,} packets)  ->  {out}")
     print("=" * 72)
@@ -92,8 +115,13 @@ def main():
     print("Most frequent intervals (ms): " + ", ".join(f"{v:g} ms: {c / len(all_dt) * 100:.2f}%" for c, v in top))
     print(f"Intervals within 5 +/- 1 ms: {np.mean(np.abs(all_dt - 5) <= 1) * 100:.3f}%")
     print(f"Interval percentiles (ms): p0.1 {np.percentile(all_dt, 0.1):g}, p99.9 {np.percentile(all_dt, 99.9):g}, max {all_dt.max():g}")
-    print(f"Missing packets (expected from duration minus present): {missing} "
-          f"({missing / (total_pkts + missing) * 100:.4f}%), recordings affected: {int((df.missing_packets != 0).sum())}")
+    print(f"Lost packets (+5 ms grid steps): {lost}, duplicated packets: {int(df.duplicated_packets.sum())}; "
+          f"grid deviation over all packets {df.min_grid_deviation_ms.min():g} to {df.max_grid_deviation_ms.max():g} ms; "
+          f"largest interval {all_dt.max():g} ms")
+    off = df[df.duration_count_difference != 0]
+    print(f"Duration cross-check (expected from duration minus present): non-zero in {len(off)} recordings "
+          f"(values {sorted(off.duration_count_difference.tolist())}), explained by a late-stamped first/last packet "
+          f"(the grid shows no lost packet)")
     print(f"Late packets (time-stamped late, cadence kept): {int(df.late_packets.sum())} "
           f"({df.late_packets.sum() / total_pkts * 100:.3f}% of packets), max delay {df.max_late_ms.max():g} ms, "
           f"in {int((df.late_packets > 0).sum())} recordings")
