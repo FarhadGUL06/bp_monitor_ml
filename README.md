@@ -1,7 +1,7 @@
 # Blood-pressure estimation pipeline
 
 Code that produced the blood-pressure results reported in the companion *Sensors*
-article (https://doi.org/10.3390/s26175563) and in the HardwareX article describing the instrument, from
+article (https://doi.org/10.3390/s26175563), from
 dataset filtering to the final tables and figures. It is released so the reported
 numbers can be audited and reproduced; it is not needed to build or operate the
 instrument.
