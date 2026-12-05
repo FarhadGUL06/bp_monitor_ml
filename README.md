@@ -83,7 +83,8 @@ The reported configuration (1D-CNN, ramp-down, N = 1, K = 10) is the first row o
 
 | File | Output |
 | --- | --- |
-| `bland_altman.py`, `advanced_bland_altman.py` | Bland–Altman plots |
+| `bland_altman.py` | Bland–Altman plots (recording-level, as in the companion article) |
+| `advanced_bland_altman.py` | Bland–Altman plots of the 1D-CNN with repeated-measures limits of agreement and participant-resampled 95 % confidence bands (`figures/advanced_bland_altman_*.png`, `results/bland_altman_summary.csv`) |
 | `generate_paper_plots.py` | Scatter plots, error histograms, calibration trajectory |
 | `calculate_confidence_intervals.py` | Bootstrap 95 % confidence intervals for MAE, ME and SD |
 | `calculate_per_subject_mae.py` | Per-participant MAE |
@@ -98,7 +99,7 @@ The reported configuration (1D-CNN, ramp-down, N = 1, K = 10) is the first row o
 
 | File | Output |
 | --- | --- |
-| `timing_analysis.py` | Effective sampling rate, interval distribution, missing and late packets, repeated optical samples (`results/timing_per_recording.csv`) |
+| `timing_analysis.py` | Effective sampling rate, interval distribution, lost and duplicated packets (deviation from an ideal 5 ms grid; a lost packet shifts all later packets by 5 ms), late packets, repeated optical samples (`results/timing_per_recording.csv`) |
 | `baseline_drift.py` | Zero-load baseline per taring session over the collection period, in codes, grams and nominal mmHg (`results/baseline_drift_*.csv`, `figures/baseline_drift.png`) |
 
 ## Licence
