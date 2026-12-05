@@ -1,10 +1,12 @@
 """
-Acquisition timing of the released firmware, measured from the published recordings.
+Acquisition timing of the dataset firmware (tag v1.0.0-collection), measured from the
+published recordings.
 
 Every row of a *_sig.csv file is one firmware packet. Its "timestamp" is the ESP32
 micros() value taken when the packet is assembled (after the three SPI force reads
 and the I2C optical read), divided by 1e6 and stored with 1 ms resolution by the
-acquisition software. The nominal period is 5 ms (200 Hz, hardware timer).
+acquisition software used for the dataset (the released software keeps 1 us).
+The nominal period is 5 ms (200 Hz, hardware timer).
 
 Reported per recording and over the whole dataset:
   * effective sampling rate  = (samples - 1) / (last - first timestamp)

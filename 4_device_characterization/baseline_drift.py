@@ -9,7 +9,7 @@ Recordings made within one software session share the same values, so each disti
 Reported:
   * observation schedule: number of taring sessions, distinct days, first/last date
   * per channel: change between the first and last day (daily means), least-squares
-    trend over the whole period, maximum excursion (max - min of daily means)
+    trend over the whole period, peak-to-peak range of the daily means (max - min)
   * the same quantities expressed as an equivalent force error (g and N), using the
     calibrated stage-1 channel weights (W_LIN, g per code; the stage-2 correction is ~1:1)
   * the percentage reported in the companion article and its denominator: change of the
@@ -69,11 +69,11 @@ def main():
                      'first_day_codes': y[0], 'last_day_codes': y[-1],
                      'change_codes': y[-1] - y[0],
                      'trend_codes_over_period': slope * days[-1],
-                     'max_excursion_codes': y.max() - y.min(),
+                     'peak_to_peak_codes': y.max() - y.min(),
                      'session_sd_codes': s[ch].std()})
     t = pd.DataFrame(rows)
-    for col in ['change', 'trend', 'max_excursion']:
-        src = {'change': 'change_codes', 'trend': 'trend_codes_over_period', 'max_excursion': 'max_excursion_codes'}[col]
+    for col in ['change', 'trend', 'peak_to_peak']:
+        src = {'change': 'change_codes', 'trend': 'trend_codes_over_period', 'peak_to_peak': 'peak_to_peak_codes'}[col]
         t[f'{col}_g'] = [t.loc[i, src] * W[c.lower()] for i, c in enumerate(t.channel)]
 
     # Combined mass-equivalent offset (what an untared measurement would show)
@@ -88,9 +88,9 @@ def main():
         'days_with_sessions': len(daily), 'first_day': daily.index[0].date(), 'last_day': daily.index[-1].date(),
         'period_days': int(days[-1]),
         'combined_change_g': mass_rel.iloc[-1],
-        'combined_max_excursion_g': mass_rel.max() - mass_rel.min(),
+        'combined_peak_to_peak_g': mass_rel.max() - mass_rel.min(),
         'combined_change_N': mass_rel.iloc[-1] * G_TO_N,
-        'combined_max_excursion_N': (mass_rel.max() - mass_rel.min()) * G_TO_N,
+        'combined_peak_to_peak_N': (mass_rel.max() - mass_rel.min()) * G_TO_N,
         'article_pct_change': (last_total - first_total) / first_total * 100,
         'article_pct_numerator_codes': last_total - first_total,
         'article_pct_denominator_codes': first_total,
@@ -121,9 +121,9 @@ def main():
     print(f"{sm.taring_sessions} taring sessions from {sm.participants} participants on {sm.days_with_sessions} days, "
           f"{sm.first_day} to {sm.last_day} ({sm.period_days} days)")
     print(t[['channel', 'first_day_codes', 'last_day_codes', 'change_codes', 'change_g', 'trend_codes_over_period',
-             'trend_g', 'max_excursion_codes', 'max_excursion_g']].round(2).to_string(index=False))
+             'trend_g', 'peak_to_peak_codes', 'peak_to_peak_g']].round(2).to_string(index=False))
     print(f"Combined equivalent force change first->last day: {sm.combined_change_g:+.2f} g ({sm.combined_change_N:+.3f} N); "
-          f"max excursion {sm.combined_max_excursion_g:.2f} g ({sm.combined_max_excursion_N:.3f} N)")
+          f"peak-to-peak range of daily means {sm.combined_peak_to_peak_g:.2f} g ({sm.combined_peak_to_peak_N:.3f} N)")
     print(f"Companion-article percentage: {sm.article_pct_change:+.2f}% = {sm.article_pct_numerator_codes:+.1f} codes "
           f"/ {sm.article_pct_denominator_codes:.1f} codes (summed zero-load codes, first vs last participant)")
 
