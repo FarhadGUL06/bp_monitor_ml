@@ -11,9 +11,11 @@ authors:
   - given-names: Farhad Ali Irinel
     family-names: Gul
     affiliation: "National University of Science and Technology POLITEHNICA Bucharest"
+    orcid: "https://orcid.org/0009-0000-9655-6211"
   - given-names: Dan
     family-names: Tudose
     affiliation: "National University of Science and Technology POLITEHNICA Bucharest"
+    orcid: "https://orcid.org/0009-0009-8671-6627"
 keywords:
   - open hardware
   - cuffless blood pressure

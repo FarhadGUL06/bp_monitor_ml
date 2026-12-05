@@ -5,11 +5,13 @@
   "creators": [
     {
       "name": "Gul, Farhad Ali Irinel",
-      "affiliation": "National University of Science and Technology POLITEHNICA Bucharest"
+      "affiliation": "National University of Science and Technology POLITEHNICA Bucharest",
+      "orcid": "0009-0000-9655-6211"
     },
     {
       "name": "Tudose, Dan",
-      "affiliation": "National University of Science and Technology POLITEHNICA Bucharest"
+      "affiliation": "National University of Science and Technology POLITEHNICA Bucharest",
+      "orcid": "0009-0009-8671-6627"
     }
   ],
   "license": "mit",
