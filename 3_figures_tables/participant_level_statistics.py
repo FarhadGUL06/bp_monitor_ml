@@ -6,7 +6,9 @@ For the per-recording results of one configuration this script reports:
   * recording-weighted MAE, ME, SD (as in the article) and participant-weighted
     MAE and ME (each participant counts once: mean of the per-participant values)
   * 95% confidence intervals from a cluster bootstrap that resamples participants
-    (5,000 resamples), instead of resampling recordings
+    (5,000 resamples, seed 42, percentile intervals), instead of resampling recordings.
+    A participant drawn more than once enters the resample once per draw (each draw has
+    its own label), so participant-weighted statistics keep the resample size
   * Bland-Altman limits of agreement for repeated measurements in which the true value
     varies (Bland & Altman, J. Biopharm. Stat. 2007, 17(4):571-582, doi:10.1080/10543400701329422):
       s_d^2 = s_w^2 + s_b^2,  s_w^2 = MS_within,
@@ -82,8 +84,11 @@ def main():
             s = stats(e, users)
             boot = []
             for _ in range(B):
-                sel = np.concatenate([idx[u] for u in rng.choice(uniq, len(uniq))])
-                boot.append(stats(e[sel], users[sel]))
+                draw = rng.choice(uniq, len(uniq))
+                sel = np.concatenate([idx[u] for u in draw])
+                # each drawn participant gets its own label, so one drawn twice counts twice
+                lab = np.concatenate([np.full(len(idx[u]), j) for j, u in enumerate(draw)])
+                boot.append(stats(e[sel], lab))
             boot = pd.DataFrame(boot)
             ci = {c: np.percentile(boot[c], [2.5, 97.5]) for c in boot}
             bias, sd_rm, s_w, s_b = rm_loa(e, users)
