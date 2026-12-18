@@ -45,8 +45,14 @@ Install dependencies with `pip install -r requirements.txt`.
 saved cuff reference (ramp-down 643, ramp-up 648) to the 1,274 published recordings
 (634 and 640). Its exclusion rules are listed in the notebook's first cell. Only the
 filtered recordings are published, so this step cannot be re-run on the public data;
-the notebook documents how the dataset was derived and can be applied unchanged to new
-recordings collected with the released acquisition software (https://github.com/FarhadGUL06/bp_monitor_device, `software/`).
+the notebook documents how the dataset was derived. Because both
+`1_sqi_filtering/dataset_prefiltering.ipynb` and `2_models/signal_processing.py` retain
+the hardcoded force-calibration coefficients (`FACTORY_OFFSETS` and `Coeffs`) of the
+reference data-collection device (`dev1`), the force-to-pressure conversion applies
+unchanged only to recordings from that device. Although the released acquisition
+software (https://github.com/FarhadGUL06/bp_monitor_device, `software/`) can now load
+another unit's `coefficients.json`, running the filter or feature extraction on
+recordings from another unit requires updating those coefficients to match that unit.
 
 ## 2. Models and evaluation (`2_models/`)
 
@@ -78,6 +84,19 @@ trained for a fixed number of epochs/iterations without early stopping.
 
 The reported configuration (1D-CNN, ramp-down, N = 1, K = 10) is the first row of
 `results/master_hybrid_summary.csv`.
+
+### Reproducing tables vs. retraining
+
+* **Reproducing agreement tables and figures (`3_figures_tables/`):** Scripts such as
+  `participant_level_statistics.py`, `advanced_bland_altman.py`, and
+  `calibration_only_baseline.py` read the archived per-recording predictions in
+  `results/fold_results/` (paired with the published dataset and `results/split_manifest.csv`)
+  and reproduce the reported metrics, confidence intervals, and plots exactly.
+* **Stochastic retraining (`2_models/`):** Re-running `global_training_crossval.py` or
+  `user_training_oof.py` uses fixed seeds for fold splitting and classical models
+  (`RANDOM_SEED = 42`), but TensorFlow training for the 1D-CNN (`model_layouts.py`) is
+  not seeded; re-training therefore yields numerically different predictions (in our
+  tested environment, re-trained MAE differed by at most 0.05 mmHg).
 
 ## 3. Figures and tables (`3_figures_tables/`)
 
